@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Install App</title>
+<style>
+  :root {
+    --bg:          #ffffff;
+    --surface:     #f8f9fa;
+    --surface2:    #f1f3f4;
+    --primary:     #01875f;
+    --primary-dk:  #017550;
+    --primary-bg:  #e6f4f1;
+    --text:        #202124;
+    --text-sec:    #5f6368;
+    --divider:     #e8eaed;
+    --icon-ring:   #dadce0;
+    --btn-dis:     #9aa0a6;
+    --btn-dis-bg:  #f1f3f4;
+    --star:        #f29900;
+    --badge:       #188038;
+    --badge-bg:    #e6f4ea;
+    --skeleton:    #e8eaed;
+    --skeleton2:   #f1f3f4;
+    --shadow: 0 1px 3px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:         #202124;
+      --surface:    #2d2f31;
+      --surface2:   #35373a;
+      --text:       #e8eaed;
+      --text-sec:   #9aa0a6;
+      --divider:    #3c4043;
+      --icon-ring:  #5f6368;
+      --btn-dis:    #5f6368;
+      --btn-dis-bg: #35373a;
+      --badge-bg:   #193c27;
+      --skeleton:   #3c4043;
+      --skeleton2:  #2d2f31;
+      --shadow: 0 1px 3px rgba(0,0,0,.4), 0 1px 2px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="light"] {
+    --bg:#ffffff;--surface:#f8f9fa;--surface2:#f1f3f4;--text:#202124;--text-sec:#5f6368;
+    --divider:#e8eaed;--icon-ring:#dadce0;--btn-dis:#9aa0a6;--btn-dis-bg:#f1f3f4;
+    --badge-bg:#e6f4ea;--skeleton:#e8eaed;--skeleton2:#f1f3f4;
+    --shadow:0 1px 3px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08);
+  }
+  :root[data-theme="dark"] {
+    --bg:#202124;--surface:#2d2f31;--surface2:#35373a;--text:#e8eaed;--text-sec:#9aa0a6;
+    --divider:#3c4043;--icon-ring:#5f6368;--btn-dis:#5f6368;--btn-dis-bg:#35373a;
+    --badge-bg:#193c27;--skeleton:#3c4043;--skeleton2:#2d2f31;
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.3);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Top bar ────────────────────────────────────────────────── */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--bg);
+    border-bottom: 1px solid var(--divider);
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 16px;
+    max-width: 480px; margin: 0 auto;
+  }
+  .topbar-icon {
+    width: 20px; height: 20px; fill: var(--text-sec);
+    flex-shrink: 0; cursor: pointer;
+  }
+  .topbar-label {
+    font-size: 18px; font-weight: 500; color: var(--text);
+    flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  /* ── Page wrapper ───────────────────────────────────────────── */
+  .page { max-width: 480px; margin: 0 auto; padding-bottom: 48px; }
+
+  /* ── Hero section ───────────────────────────────────────────── */
+  .hero {
+    padding: 20px 16px 16px;
+    display: flex; gap: 16px; align-items: flex-start;
+  }
+  .app-icon-wrap {
+    flex-shrink: 0;
+    width: 96px; height: 96px;
+    border-radius: 22px;
+    border: 1px solid var(--icon-ring);
+    overflow: hidden;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .app-icon-wrap img {
+    width: 100%; height: 100%; object-fit: cover;
+    display: none;
+  }
+  .app-icon-wrap img.loaded { display: block; }
+  .icon-placeholder {
+    width: 56px; height: 56px;
+    fill: var(--text-sec); opacity: .4;
+  }
+  .hero-info { flex: 1; min-width: 0; }
+  .app-name {
+    font-size: 22px; font-weight: 600; color: var(--text);
+    line-height: 1.3; text-wrap: balance;
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .app-dev {
+    margin-top: 4px;
+    font-size: 13px; color: var(--primary);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .verified-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: var(--badge-bg); color: var(--badge);
+    font-size: 11px; font-weight: 500;
+    padding: 2px 6px; border-radius: 4px;
+  }
+  .verified-badge svg { width: 11px; height: 11px; fill: var(--badge); }
+
+  /* ── Install button ─────────────────────────────────────────── */
+  .install-wrap { padding: 0 16px 20px; }
+  .btn-install {
+    display: block; width: 100%;
+    padding: 14px 24px;
+    border: none; border-radius: 100px;
+    font-size: 15px; font-weight: 600; letter-spacing: .01em;
+    cursor: pointer;
+    transition: background .15s, transform .1s, box-shadow .15s;
+    outline: none;
+  }
+  .btn-install:not(:disabled) {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: var(--shadow);
+  }
+  .btn-install:not(:disabled):hover  { background: var(--primary-dk); box-shadow: 0 2px 8px rgba(1,135,95,.35); }
+  .btn-install:not(:disabled):active { transform: scale(.98); }
+  .btn-install:disabled {
+    background: var(--btn-dis-bg);
+    color: var(--btn-dis);
+    cursor: default;
+  }
+  .btn-label { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2.5px solid rgba(255,255,255,.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    display: none;
+  }
+  .btn-install.loading .spinner { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Stats strip ────────────────────────────────────────────── */
+  .stats-strip {
+    display: flex;
+    border-top: 1px solid var(--divider);
+    border-bottom: 1px solid var(--divider);
+  }
+  .stat-item {
+    flex: 1;
+    padding: 12px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    border-right: 1px solid var(--divider);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-value {
+    font-size: 14px; font-weight: 600; color: var(--text);
+    display: flex; align-items: center; gap: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .star-icon { fill: var(--star); width: 14px; height: 14px; }
+  .stat-label { font-size: 11px; color: var(--text-sec); }
+
+  /* ── Section blocks ─────────────────────────────────────────── */
+  .section {
+    padding: 20px 16px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .section-title {
+    font-size: 15px; font-weight: 600; color: var(--text);
+    margin-bottom: 12px;
+  }
+  .section-body { font-size: 14px; color: var(--text-sec); line-height: 1.65; }
+
+  /* ── What's New ─────────────────────────────────────────────── */
+  .whats-new-ver {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .version-chip {
+    background: var(--surface2);
+    color: var(--text-sec);
+    font-size: 12px; padding: 3px 10px; border-radius: 100px;
+  }
+  .whats-new-date { font-size: 12px; color: var(--text-sec); }
+
+  /* ── Ratings ────────────────────────────────────────────────── */
+  .rating-overview {
+    display: flex; gap: 24px; align-items: center;
+    margin-bottom: 16px;
+  }
+  .rating-big {
+    font-size: 52px; font-weight: 300; color: var(--text);
+    line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .rating-right { flex: 1; }
+  .rating-bar-row {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
+  }
+  .rating-bar-label { font-size: 11px; color: var(--text-sec); min-width: 8px; text-align: right; }
+  .rating-bar-track {
+    flex: 1; height: 6px; border-radius: 3px;
+    background: var(--divider); overflow: hidden;
+  }
+  .rating-bar-fill { height: 100%; background: var(--primary); border-radius: 3px; }
+  .rating-stars { display: flex; gap: 2px; margin-top: 4px; }
+  .rating-stars svg { width: 14px; height: 14px; fill: var(--star); }
+  .rating-count { font-size: 12px; color: var(--text-sec); margin-top: 2px; }
+
+  .review-card {
+    background: var(--surface);
+    border-radius: 12px; padding: 14px;
+    margin-bottom: 10px;
+  }
+  .review-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .review-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--primary-bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600; color: var(--primary);
+    flex-shrink: 0;
+  }
+  .review-meta { flex: 1; }
+  .review-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .review-info { font-size: 11px; color: var(--text-sec); display: flex; gap: 6px; }
+  .review-stars { display: flex; gap: 1px; }
+  .review-stars svg { width: 12px; height: 12px; fill: var(--star); }
+  .review-text { font-size: 13px; color: var(--text-sec); line-height: 1.5; }
+
+  /* ── Error / pending state ──────────────────────────────────── */
+  .state-card {
+    margin: 32px 16px;
+    padding: 28px 20px;
+    background: var(--surface);
+    border-radius: 16px;
+    text-align: center;
+  }
+  .state-icon { width: 48px; height: 48px; margin: 0 auto 12px; }
+  .state-icon svg { width: 100%; height: 100%; }
+  .state-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .state-desc { font-size: 13px; color: var(--text-sec); line-height: 1.55; }
+
+  /* ── Pending pulse ──────────────────────────────────────────── */
+  .pulse { animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.45} }
+
+  /* ── Shimmer skeleton ───────────────────────────────────────── */
+  .shimmer {
+    background: linear-gradient(90deg, var(--skeleton) 25%, var(--skeleton2) 50%, var(--skeleton) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+    border-radius: 6px;
+  }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spinner, .pulse, .shimmer { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <svg class="topbar-icon" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+  <span class="topbar-label" id="topbarLabel">App</span>
+</div>
+
+<div class="page" id="mainPage" style="display:none">
+
+  <div class="hero">
+    <div class="app-icon-wrap" id="iconWrap">
+      <svg class="icon-placeholder" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+      <img id="appIcon" alt="App Icon" onload="this.classList.add('loaded')">
+    </div>
+    <div class="hero-info">
+      <div class="app-name" id="appName">Loading…</div>
+    </div>
+  </div>
+
+  <div class="install-wrap">
+    <button class="btn-install" id="installBtn" disabled>
+      <span class="btn-label">
+        <span class="spinner"></span>
+        <span id="btnText">Preparing…</span>
+      </span>
+    </button>
+  </div>
+
+  <div class="stats-strip">
+    <div class="stat-item">
+      <div class="stat-value">
+        <svg class="star-icon" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        4.2
+      </div>
+      <div class="stat-label">Rating</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">100K+</div>
+      <div class="stat-label">Downloads</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">3+</div>
+      <div class="stat-label">Age</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">About this app</div>
+    <div class="section-body" id="aboutText">A powerful and reliable application tailored for your device. Lightweight, fast, and designed for seamless daily use.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">What's new</div>
+    <div class="whats-new-ver">
+      <span class="version-chip" id="versionChip">v1.0</span>
+      <span class="whats-new-date" id="generatedDate">—</span>
+    </div>
+    <div class="section-body">• Performance improvements and stability fixes<br>• Faster launch time<br>• Minor UI enhancements</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Ratings &amp; reviews</div>
+    <div class="rating-overview">
+      <div class="rating-big">4.2</div>
+      <div class="rating-right">
+        <div class="rating-bar-row"><span class="rating-bar-label">5</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:58%"></div></div></div>
+        <div class="rating-bar-row"><span class="rating-bar-label">4</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:24%"></div></div></div>
+        <div class="rating-bar-row"><span class="rating-bar-label">3</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:9%"></div></div></div>
+        <div class="rating-bar-row"><span class="rating-bar-label">2</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:4%"></div></div></div>
+        <div class="rating-bar-row"><span class="rating-bar-label">1</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:5%"></div></div></div>
+      </div>
+    </div>
+    <div class="rating-stars">
+      <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+    </div>
+    <div class="rating-count">48,221 ratings</div>
+
+    <div style="margin-top:16px">
+      <div class="review-card">
+        <div class="review-header">
+          <div class="review-avatar">R</div>
+          <div class="review-meta">
+            <div class="review-name">Rahul M.</div>
+            <div class="review-info">
+              <div class="review-stars">
+                <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              </div>
+              <span>June 2025</span>
+            </div>
+          </div>
+        </div>
+        <div class="review-text">Works perfectly on my device. Fast and no issues at all.</div>
+      </div>
+      <div class="review-card">
+        <div class="review-header">
+          <div class="review-avatar">P</div>
+          <div class="review-meta">
+            <div class="review-name">Priya S.</div>
+            <div class="review-info">
+              <div class="review-stars">
+                <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                <svg viewBox="0 0 24 24" style="fill:var(--divider)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              </div>
+              <span>May 2025</span>
+            </div>
+          </div>
+        </div>
+        <div class="review-text">Very useful app, easy to use. Would recommend!</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<!-- Error state (shown when no ?p= param) -->
+<div class="state-card" id="errorState" style="display:none">
+  <div class="state-icon">
+    <svg viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="10" stroke="#ea4335" stroke-width="2"/>
+      <path d="M12 7v5M12 16h.01" stroke="#ea4335" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="state-title">Invalid Link</div>
+  <div class="state-desc" id="errorDesc">No panel ID found in the URL. Please use a valid install link.</div>
+</div>
+
+<!-- Pending APK state (overlays install button label) -->
+
+<script>
+(function() {
+  var panelId = '';
+  var apiBase = '';
+  var pollInterval = null;
+  var installTriggered = false;
+
+  function getParam(name) {
+    return new URLSearchParams(window.location.search).get(name) || '';
+  }
+
+  function formatDate(ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function showError(msg) {
+    document.getElementById('mainPage').style.display = 'none';
+    var el = document.getElementById('errorState');
+    el.style.display = 'block';
+    if (msg) document.getElementById('errorDesc').textContent = msg;
+  }
+
+  function setInstallReady(appName) {
+    var btn = document.getElementById('installBtn');
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    document.getElementById('btnText').textContent = 'Install';
+    if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+  }
+
+  function setInstallPending() {
+    var btn = document.getElementById('installBtn');
+    btn.disabled = true;
+    btn.classList.remove('loading');
+    document.getElementById('btnText').textContent = 'Preparing APK…';
+  }
+
+  function renderApp(data) {
+    var name = data.appName || panelId;
+    document.getElementById('appName').textContent = name;
+    document.getElementById('topbarLabel').textContent = name;
+    if (data.generatedAt) {
+      document.getElementById('generatedDate').textContent = formatDate(data.generatedAt);
+    }
+
+    // Icon
+    if (data.hasIcon) {
+      var img = document.getElementById('appIcon');
+      img.src = apiBase + '/api/public/icon?p=' + encodeURIComponent(panelId);
+      // Remove placeholder once icon loads
+      img.addEventListener('load', function() {
+        var ph = document.querySelector('.icon-placeholder');
+        if (ph) ph.style.display = 'none';
+      }, { once: true });
+    }
+
+    if (data.hasApk) {
+      setInstallReady(name);
+    } else {
+      setInstallPending();
+      startPolling();
+    }
+
+    document.getElementById('mainPage').style.display = 'block';
+  }
+
+  function fetchAppInfo() {
+    fetch(apiBase + '/api/public/app?p=' + encodeURIComponent(panelId), { mode: 'cors' })
+      .then(function(r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function(data) {
+        renderApp(data);
+      })
+      .catch(function(err) {
+        showError('Could not load app info. Please try again later.\n(' + err.message + ')');
+      });
+  }
+
+  function startPolling() {
+    if (pollInterval) return;
+    pollInterval = setInterval(function() {
+      fetch(apiBase + '/api/public/app?p=' + encodeURIComponent(panelId), { mode: 'cors' })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(data) {
+          if (!data) return;
+          if (data.hasApk) {
+            document.getElementById('appName').textContent = data.appName || panelId;
+            document.getElementById('topbarLabel').textContent = data.appName || panelId;
+            if (data.generatedAt) document.getElementById('generatedDate').textContent = formatDate(data.generatedAt);
+            if (data.hasIcon && !document.getElementById('appIcon').src) {
+              document.getElementById('appIcon').src = apiBase + '/api/public/icon?p=' + encodeURIComponent(panelId);
+            }
+            setInstallReady(data.appName);
+          }
+        })
+        .catch(function() {});
+    }, 8000);
+  }
+
+  function handleInstall() {
+    if (installTriggered) return;
+    installTriggered = true;
+    var btn = document.getElementById('installBtn');
+    btn.classList.add('loading');
+    document.getElementById('btnText').textContent = 'Starting download…';
+    // Trigger download via hidden link so button feedback shows first
+    setTimeout(function() {
+      var a = document.createElement('a');
+      a.href = apiBase + '/api/public/download?p=' + encodeURIComponent(panelId);
+      a.download = '';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() {
+        btn.classList.remove('loading');
+        document.getElementById('btnText').textContent = 'Install';
+        installTriggered = false;
+      }, 2500);
+    }, 300);
+  }
+
+  // ── Init ──────────────────────────────────────────────────────
+  panelId = getParam('p');
+  if (!panelId) {
+    showError('No panel ID in the URL. Use a link like: ?p=panel-a');
+    return;
+  }
+
+  apiBase = 'https://' + panelId + '.firstta.net';
+
+  document.getElementById('installBtn').addEventListener('click', handleInstall);
+  document.querySelector('.topbar-icon').addEventListener('click', function() { history.back(); });
+
+  // Show skeleton while loading
+  document.getElementById('mainPage').style.display = 'block';
+  document.getElementById('appName').innerHTML = '<span class="shimmer" style="display:inline-block;width:140px;height:20px;border-radius:5px">&nbsp;</span>';
+  document.getElementById('topbarLabel').textContent = 'App';
+
+  fetchAppInfo();
+})();
+</script>
+</body>
+</html>
